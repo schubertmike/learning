@@ -1,0 +1,471 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9,400;0,9,600;1,9,300&family=Oswald:wght@600&family=Source+Sans+3:wght@400;600&display=swap');
+  .calc-root{font-family:'Source Sans 3',sans-serif;color:#003024;background:transparent;padding:.5rem 0 2rem}
+  .calc-root h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:26px;color:#003024;margin:0 0 4px}
+  .calc-root h1 em{font-weight:300;font-style:italic}
+  .subtitle{font-size:14px;color:#016853;margin:0 0 24px}
+  .nav-tabs{display:flex;gap:4px;margin-bottom:24px;border-bottom:1.5px solid #003024}
+  .nav-tab{font-family:'Oswald',sans-serif;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:8px 14px;border:1px solid transparent;border-bottom:none;border-radius:6px 6px 0 0;cursor:pointer;background:transparent;color:#016853;transition:all .15s;margin-bottom:-1.5px}
+  .nav-tab:hover{background:#F3E9E3;color:#003024}
+  .nav-tab.active{background:#003024;color:#FBF5F2;border-color:#003024}
+  .module{display:none}
+  .module.active{display:block}
+  .section-label{font-family:'Oswald',sans-serif;font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#016853;margin:0 0 12px}
+  .mode-toggle{display:flex;gap:0;margin-bottom:18px;border:1px solid rgba(0,48,36,0.2);border-radius:8px;overflow:hidden;width:fit-content}
+  .mode-btn{font-family:'Source Sans 3',sans-serif;font-size:12px;font-weight:600;padding:7px 16px;border:none;cursor:pointer;background:transparent;color:#016853;transition:all .15s}
+  .mode-btn.active{background:#003024;color:#FBF5F2}
+  .mode-btn:hover:not(.active){background:rgba(0,48,36,0.06)}
+  .calc-mode{display:none}
+  .calc-mode.active{display:block}
+  .input-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .input-group{display:flex;flex-direction:column;gap:5px}
+  .input-group label{font-size:12px;font-weight:600;color:#003024}
+  .input-group .hint{font-size:11px;color:#016853;margin-top:2px}
+  .input-group input{padding:8px 10px;border:1px solid rgba(0,48,36,0.25);border-radius:8px;font-family:'Source Sans 3',sans-serif;font-size:14px;color:#003024;background:#FBF5F2;outline:none;width:100%;box-sizing:border-box}
+  .input-group input:focus{border-color:#00DF8B;box-shadow:0 0 0 2px rgba(0,223,139,0.2)}
+  .input-group.optional input{border-style:dashed}
+  .calc-btn{font-family:'Oswald',sans-serif;font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:#003024;color:#00DF8B;border:none;border-radius:8px;padding:10px 20px;cursor:pointer;transition:all .15s;margin-top:4px}
+  .calc-btn:hover{background:#016853}
+  .results-card{background:#003024;border-radius:12px;padding:16px 20px;margin-top:16px;display:none}
+  .results-card.visible{display:block}
+  .results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+  .result-metric{background:rgba(251,245,242,.08);border-radius:8px;padding:10px 12px}
+  .result-metric .r-label{font-size:11px;color:rgba(251,245,242,.6);margin-bottom:4px}
+  .result-metric .r-value{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:20px;color:#FBF5F2}
+  .result-metric .r-value.jade{color:#00DF8B}
+  .result-metric .r-value.sm{font-size:15px}
+  .interpretation{font-size:13px;color:rgba(251,245,242,.85);border-top:1px solid rgba(251,245,242,.15);padding-top:10px;line-height:1.6}
+  .interpretation strong{color:#00DF8B}
+  .interp-row{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(251,245,242,.08)}
+  .interp-row:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+  .learn-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:20px;padding:10px 14px;border:1px solid rgba(0,48,36,0.15);border-radius:8px;background:transparent;font-family:'Source Sans 3',sans-serif;font-size:13px;color:#016853;font-weight:600;transition:background .15s;width:100%;text-align:left}
+  .learn-toggle:hover{background:rgba(0,104,83,.06)}
+  .learn-toggle.open i{transform:rotate(180deg)}
+  .learn-toggle i{transition:transform .2s;display:inline-block}
+  .learn-box{display:none;background:#F3E9E3;border-radius:0 0 8px 8px;padding:14px 16px;margin-top:-1px;border:1px solid rgba(0,48,36,0.15);border-top:none}
+  .learn-box.open{display:block}
+  .learn-box p{font-size:13px;color:#003024;line-height:1.6;margin:0 0 8px}
+  .learn-box p:last-child{margin-bottom:0}
+  .learn-box .formula{font-family:monospace;font-size:12px;background:rgba(0,48,36,.08);padding:6px 10px;border-radius:6px;margin:6px 0;display:block}
+  .full-width{grid-column:1/-1}
+  .variant-divider{font-family:'Oswald',sans-serif;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#016853;grid-column:1/-1;margin-top:4px;padding-top:12px;border-top:1px solid rgba(0,48,36,0.1)}
+  .optional-tag{font-size:10px;font-weight:400;color:#016853;margin-left:6px;opacity:.7}
+  .correction-badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;background:rgba(0,223,139,0.15);color:#00DF8B;margin-left:8px;vertical-align:middle}
+</style>
+
+<div class="calc-root">
+  <h1>Marketing Stats <em>Calculator</em></h1>
+  <p class="subtitle">Follow the testing process in order — start with sample size before you launch.</p>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('sample',this)">1. Sample Size</button>
+    <button class="nav-tab" onclick="switchTab('ab',this)">2. A/B/n Results</button>
+    <button class="nav-tab" onclick="switchTab('holdout',this)">3. Holdout Test</button>
+    <button class="nav-tab" onclick="switchTab('did',this)">4. DiD</button>
+  </div>
+
+  <!-- SAMPLE SIZE -->
+  <div id="tab-sample" class="module active">
+    <p class="section-label">Pre-launch — determine your finish line</p>
+    <div class="mode-toggle">
+      <button class="mode-btn active" onclick="switchMode('forward',this)">Find sample size</button>
+      <button class="mode-btn" onclick="switchMode('backward',this)">Find realistic MDE</button>
+    </div>
+    <div id="mode-forward" class="calc-mode active">
+      <div class="input-grid">
+        <div class="input-group"><label>Baseline rate (%)</label><input type="number" id="s-baseline" placeholder="e.g. 4" step="0.01" min="0" max="100" oninput="liveCalc('s')"><span class="hint">Historical rate for this specific email/channel</span></div>
+        <div class="input-group"><label>Relative lift you care about (%)</label><input type="number" id="s-mde" placeholder="e.g. 20" step="1" min="1" max="200" oninput="liveCalc('s')"><span class="hint">What % improvement would change your behavior?</span></div>
+        <div class="input-group"><label>Statistical power (%)</label><input type="number" id="s-power" placeholder="80" value="80" step="1" min="50" max="99" oninput="liveCalc('s')"><span class="hint">Convention: 80</span></div>
+        <div class="input-group"><label>Significance threshold (%)</label><input type="number" id="s-alpha" placeholder="5" value="5" step="1" min="1" max="20" oninput="liveCalc('s')"><span class="hint">Convention: 5</span></div>
+        <div class="input-group full-width"><label>Segment size (optional)</label><input type="number" id="s-segment" placeholder="e.g. 10000" step="100" min="0" oninput="liveCalc('s')"><span class="hint">If entered, checks whether your segment supports the test</span></div>
+      </div>
+      <button class="calc-btn" onclick="calcSample()">Calculate sample size</button>
+      <div class="results-card" id="s-results">
+        <div class="results-grid">
+          <div class="result-metric"><div class="r-label">Sends per variant</div><div class="r-value jade" id="s-n">—</div></div>
+          <div class="result-metric"><div class="r-label">Total sends needed</div><div class="r-value" id="s-total">—</div></div>
+          <div class="result-metric"><div class="r-label">Absolute MDE</div><div class="r-value" id="s-abs-mde">—</div></div>
+          <div class="result-metric"><div class="r-label">Segment feasibility</div><div class="r-value" id="s-feasibility">—</div></div>
+        </div>
+        <div class="interpretation" id="s-interp"></div>
+      </div>
+    </div>
+    <div id="mode-backward" class="calc-mode">
+      <div class="input-grid">
+        <div class="input-group"><label>Baseline rate (%)</label><input type="number" id="b-baseline" placeholder="e.g. 4" step="0.01" min="0" max="100" oninput="liveCalc('b')"><span class="hint">Historical rate for this specific email/channel</span></div>
+        <div class="input-group"><label>Segment size</label><input type="number" id="b-segment" placeholder="e.g. 6000" step="100" min="2" oninput="liveCalc('b')"><span class="hint">Your actual available audience</span></div>
+        <div class="input-group"><label>Statistical power (%)</label><input type="number" id="b-power" placeholder="80" value="80" step="1" min="50" max="99" oninput="liveCalc('b')"><span class="hint">Convention: 80</span></div>
+        <div class="input-group"><label>Significance threshold (%)</label><input type="number" id="b-alpha" placeholder="5" value="5" step="1" min="1" max="20" oninput="liveCalc('b')"><span class="hint">Convention: 5</span></div>
+      </div>
+      <button class="calc-btn" onclick="calcBackward()">Find my realistic MDE</button>
+      <div class="results-card" id="b-results">
+        <div class="results-grid">
+          <div class="result-metric"><div class="r-label">Sends per variant</div><div class="r-value" id="b-n">—</div></div>
+          <div class="result-metric"><div class="r-label">Minimum detectable lift</div><div class="r-value jade" id="b-mde-rel">—</div></div>
+          <div class="result-metric"><div class="r-label">Absolute MDE</div><div class="r-value" id="b-mde-abs">—</div></div>
+          <div class="result-metric"><div class="r-label">Detectable rate</div><div class="r-value" id="b-rate2">—</div></div>
+        </div>
+        <div class="interpretation" id="b-interp"></div>
+      </div>
+    </div>
+    <button class="learn-toggle" onclick="toggleLearn('s-learn',this)"><i>▾</i> How sample size works</button>
+    <div class="learn-box" id="s-learn">
+      <p><strong>Find sample size (forward):</strong> You set your MDE and the calculator tells you how many sends you need per variant to detect it reliably.</p>
+      <p><strong>Find realistic MDE (backward):</strong> You set your segment size and the calculator tells you the smallest lift your segment can actually detect. If the result is implausibly large, the test isn't worth running.</p>
+      <p><strong>The tradeoff:</strong> Smaller MDE = larger sample needed. High baseline rates compress your detectable effect space — at 45% baseline there's limited room to move, so small segments become untestable.</p>
+      <p><strong>Key rule:</strong> Don't read results until both variants hit required sample size AND your measurement window has closed (email: 5–7 days, SMS: 1–3 days).</p>
+    </div>
+  </div>
+
+  <!-- A/B/N RESULTS -->
+  <div id="tab-ab" class="module">
+    <p class="section-label">Post-test — did a variant beat control? <span id="ab-correction-badge"></span></p>
+    <div class="input-grid">
+      <div class="variant-divider">Control — Variant A (required)</div>
+      <div class="input-group"><label>Variant A — sends</label><input type="number" id="ab-a-sends" placeholder="e.g. 5000" min="1" oninput="calcAB()"></div>
+      <div class="input-group"><label>Variant A — clicks</label><input type="number" id="ab-a-clicks" placeholder="e.g. 200" min="0" oninput="calcAB()"></div>
+
+      <div class="variant-divider">Variant B (required)</div>
+      <div class="input-group"><label>Variant B — sends</label><input type="number" id="ab-b-sends" placeholder="e.g. 5000" min="1" oninput="calcAB()"></div>
+      <div class="input-group"><label>Variant B — clicks</label><input type="number" id="ab-b-clicks" placeholder="e.g. 240" min="0" oninput="calcAB()"></div>
+
+      <div class="variant-divider">Variant C <span class="optional-tag">optional</span></div>
+      <div class="input-group optional"><label>Variant C — sends</label><input type="number" id="ab-c-sends" placeholder="leave blank if not used" min="1" oninput="calcAB()"></div>
+      <div class="input-group optional"><label>Variant C — clicks</label><input type="number" id="ab-c-clicks" placeholder="leave blank if not used" min="0" oninput="calcAB()"></div>
+
+      <div class="variant-divider">Variant D <span class="optional-tag">optional</span></div>
+      <div class="input-group optional"><label>Variant D — sends</label><input type="number" id="ab-d-sends" placeholder="leave blank if not used" min="1" oninput="calcAB()"></div>
+      <div class="input-group optional"><label>Variant D — clicks</label><input type="number" id="ab-d-clicks" placeholder="leave blank if not used" min="0" oninput="calcAB()"></div>
+
+      <div class="variant-divider">Test settings</div>
+      <div class="input-group"><label>Significance threshold (%)</label><input type="number" id="ab-alpha" placeholder="5" value="5" min="1" max="20" oninput="calcAB()"></div>
+      <div class="input-group"><label>Your MDE — relative lift (%)</label><input type="number" id="ab-mde" placeholder="e.g. 20" min="0" oninput="calcAB()"><span class="hint">Used to check if winner clears your bar</span></div>
+    </div>
+    <button class="calc-btn" onclick="calcAB()">Read results</button>
+    <div class="results-card" id="ab-results">
+      <div class="results-grid" id="ab-metrics-grid"></div>
+      <div class="interpretation" id="ab-interp"></div>
+    </div>
+    <button class="learn-toggle" onclick="toggleLearn('ab-learn',this)"><i>▾</i> How A/B/n result reading works</button>
+    <div class="learn-box" id="ab-learn">
+      <p><strong>Two variants:</strong> Standard two-proportion z-test. No correction needed — one comparison, one p-value, compare to your threshold.</p>
+      <p><strong>Three or four variants:</strong> Holm-Bonferroni correction is applied automatically. You're running multiple comparisons simultaneously, which inflates false positive risk without correction.</p>
+      <p><strong>Why Holm-Bonferroni:</strong> Standard Bonferroni divides your threshold by the number of comparisons uniformly — too conservative. Holm-Bonferroni ranks p-values from smallest to largest and applies a sliding correction. Strictest threshold for the most significant result, progressively looser for less significant ones. Same false positive protection, fewer missed winners.</p>
+      <span class="formula">Sort p-values: p₁ ≤ p₂ ≤ p₃</span>
+      <span class="formula">Thresholds: α/3, α/2, α/1</span>
+      <p><strong>Confidence intervals:</strong> The range within which the true lift plausibly falls, at your chosen confidence level. Narrow = precise estimate. Wide = real effect but imprecise — consider a larger sample next time.</p>
+      <p><strong>One variable only:</strong> All variants must test the same variable (e.g. all subject lines, or all CTAs). Never mix variable types across variants in one test.</p>
+    </div>
+  </div>
+
+  <!-- HOLDOUT -->
+  <div id="tab-holdout" class="module">
+    <p class="section-label">Causal validation — does the message cause anything?</p>
+    <div class="input-grid">
+      <div class="input-group"><label>Treatment — sends</label><input type="number" id="h-t-sends" placeholder="e.g. 9000" min="1" oninput="calcHoldout()"><span class="hint">Received the message</span></div>
+      <div class="input-group"><label>Treatment — conversions</label><input type="number" id="h-t-conv" placeholder="e.g. 450" min="0" oninput="calcHoldout()"><span class="hint">Downstream action taken</span></div>
+      <div class="input-group"><label>Control — size</label><input type="number" id="h-c-sends" placeholder="e.g. 1000" min="1" oninput="calcHoldout()"><span class="hint">Received nothing</span></div>
+      <div class="input-group"><label>Control — conversions</label><input type="number" id="h-c-conv" placeholder="e.g. 30" min="0" oninput="calcHoldout()"><span class="hint">Downstream action taken anyway</span></div>
+      <div class="input-group"><label>Significance threshold (%)</label><input type="number" id="h-alpha" placeholder="5" value="5" min="1" max="20" oninput="calcHoldout()"></div>
+      <div class="input-group"><label>Total segment size</label><input type="number" id="h-segment" placeholder="e.g. 10000" min="1" oninput="calcHoldout()"><span class="hint">Used to calculate holdout %</span></div>
+    </div>
+    <button class="calc-btn" onclick="calcHoldout()">Read results</button>
+    <div class="results-card" id="h-results">
+      <div class="results-grid">
+        <div class="result-metric"><div class="r-label">Treatment rate</div><div class="r-value" id="h-rate-t">—</div></div>
+        <div class="result-metric"><div class="r-label">Control rate</div><div class="r-value" id="h-rate-c">—</div></div>
+        <div class="result-metric"><div class="r-label">Causal lift</div><div class="r-value jade" id="h-lift">—</div></div>
+        <div class="result-metric"><div class="r-label">p-value</div><div class="r-value" id="h-pval">—</div></div>
+        <div class="result-metric"><div class="r-label">95% CI on lift</div><div class="r-value sm" id="h-ci">—</div></div>
+        <div class="result-metric"><div class="r-label">Holdout %</div><div class="r-value" id="h-holdout-pct">—</div></div>
+        <div class="result-metric"><div class="r-label">Significant?</div><div class="r-value" id="h-sig">—</div></div>
+      </div>
+      <div class="interpretation" id="h-interp"></div>
+    </div>
+    <button class="learn-toggle" onclick="toggleLearn('h-learn',this)"><i>▾</i> How holdout testing works</button>
+    <div class="learn-box" id="h-learn">
+      <p><strong>The core question:</strong> Would these people have converted anyway, without the message? A/B tests can't answer this. Only a holdout can.</p>
+      <p><strong>How it works:</strong> Randomly assign a portion of your audience to receive nothing. Track downstream conversions for both groups. The difference in conversion rates is your causal estimate.</p>
+      <p><strong>Holdout size:</strong> The control group just needs to hit required sample size — not 50%. Minimize holdout % to reduce business cost while maintaining statistical validity.</p>
+      <p><strong>Confidence interval:</strong> The range within which the true causal lift plausibly falls. A wide CI means the effect is real but imprecisely estimated — consider a larger holdout group next time.</p>
+      <p><strong>Political reality:</strong> You're withholding messages from paying clients' audiences. Get internal alignment before running and use the smallest holdout % your sample size supports.</p>
+    </div>
+  </div>
+
+  <!-- DID -->
+  <div id="tab-did" class="module">
+    <p class="section-label">Difference-in-differences — causal effect without a holdout</p>
+    <div class="input-grid">
+      <div class="input-group"><label>Message group — pre rate (%)</label><input type="number" id="d-t-pre" placeholder="e.g. 3.5" step="0.01" min="0" max="100" oninput="calcDiD()"><span class="hint">Conversion rate before message launched</span></div>
+      <div class="input-group"><label>Message group — post rate (%)</label><input type="number" id="d-t-post" placeholder="e.g. 7.0" step="0.01" min="0" max="100" oninput="calcDiD()"><span class="hint">Conversion rate after message launched</span></div>
+      <div class="input-group"><label>Comparison group — pre rate (%)</label><input type="number" id="d-c-pre" placeholder="e.g. 3.2" step="0.01" min="0" max="100" oninput="calcDiD()"><span class="hint">Same period, didn't receive message</span></div>
+      <div class="input-group"><label>Comparison group — post rate (%)</label><input type="number" id="d-c-post" placeholder="e.g. 4.0" step="0.01" min="0" max="100" oninput="calcDiD()"><span class="hint">Same period, still didn't receive message</span></div>
+    </div>
+    <button class="calc-btn" onclick="calcDiD()">Calculate DiD estimate</button>
+    <div class="results-card" id="d-results">
+      <div class="results-grid">
+        <div class="result-metric"><div class="r-label">Message group change</div><div class="r-value" id="d-d1">—</div></div>
+        <div class="result-metric"><div class="r-label">Comparison group change</div><div class="r-value" id="d-d2">—</div></div>
+        <div class="result-metric"><div class="r-label">DiD estimate</div><div class="r-value jade" id="d-did">—</div></div>
+        <div class="result-metric"><div class="r-label">Seasonality absorbed</div><div class="r-value" id="d-season">—</div></div>
+      </div>
+      <div class="interpretation" id="d-interp"></div>
+    </div>
+    <button class="learn-toggle" onclick="toggleLearn('d-learn',this)"><i>▾</i> How DiD works</button>
+    <div class="learn-box" id="d-learn">
+      <p><strong>When to use it:</strong> When a holdout isn't politically feasible but you still need a causal argument.</p>
+      <span class="formula">D1 = message group post − message group pre</span>
+      <span class="formula">D2 = comparison group post − comparison group pre</span>
+      <span class="formula">DiD = D1 − D2</span>
+      <p><strong>Why it works:</strong> D2 absorbs external factors — seasonality, product changes — leaving only the effect of the message.</p>
+      <p><strong>Key assumption:</strong> Both groups were trending similarly before launch (parallel trends). Your data team validates this.</p>
+      <p><strong>For statistical significance:</strong> Run a regression in Excel. Columns: Treatment (0/1), Time (0/1), Treatment×Time, Converted (0/1). Y = Converted, X = all three. Read the interaction term coefficient and p-value.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(name,btn){document.querySelectorAll('.module').forEach(m=>m.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+name).classList.add('active');btn.classList.add('active');}
+function switchMode(name,btn){document.querySelectorAll('.calc-mode').forEach(m=>m.classList.remove('active'));document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));document.getElementById('mode-'+name).classList.add('active');btn.classList.add('active');}
+function toggleLearn(id,btn){document.getElementById(id).classList.toggle('open');btn.classList.toggle('open');}
+
+function normalCDF(z){
+  const a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=0.3275911;
+  const sign=z<0?-1:1,x=Math.abs(z)/Math.sqrt(2),t=1/(1+p*x);
+  const y=1-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-x*x);
+  return 0.5*(1+sign*y);
+}
+function invNorm(p){
+  const table={0.005:2.576,0.01:2.326,0.025:1.96,0.05:1.645,0.1:1.282,0.2:0.842};
+  let best=1.96,bestDiff=Infinity;
+  for(const[k,v]of Object.entries(table)){const d=Math.abs(k-p);if(d<bestDiff){bestDiff=d;best=v;}}
+  return best;
+}
+function calcN(p1,p2,alpha,power){
+  const za=invNorm(alpha/2),zb=invNorm(1-power),pooled=(p1+p2)/2;
+  const num=za*Math.sqrt(2*pooled*(1-pooled))+zb*Math.sqrt(p1*(1-p1)+p2*(1-p2));
+  return Math.ceil(num*num/((p2-p1)**2));
+}
+function twoProportionZ(n1,x1,n2,x2){
+  const p1=x1/n1,p2=x2/n2,pp=(x1+x2)/(n1+n2);
+  const se=Math.sqrt(pp*(1-pp)*(1/n1+1/n2));
+  if(se===0)return{p:1,z:0};
+  const z=(p1-p2)/se;
+  return{p:2*(1-normalCDF(Math.abs(z))),z};
+}
+function confidenceInterval(n1,x1,n2,x2,alpha){
+  const p1=x1/n1,p2=x2/n2;
+  const se=Math.sqrt(p1*(1-p1)/n1+p2*(1-p2)/n2);
+  const z=invNorm(alpha/2);
+  const diff=p2-p1;
+  return{lo:diff-z*se,hi:diff+z*se};
+}
+function relativeCIString(rateA,lo,hi){
+  const relLo=(lo/rateA*100).toFixed(1);
+  const relHi=(hi/rateA*100).toFixed(1);
+  const absLo=(lo*100).toFixed(2);
+  const absHi=(hi*100).toFixed(2);
+  return`${absLo}pp to ${absHi}pp`;
+}
+
+// Holm-Bonferroni correction
+function holmBonferroni(pValues,alpha){
+  const m=pValues.length;
+  const indexed=pValues.map((p,i)=>({p,i})).sort((a,b)=>a.p-b.p);
+  const results=new Array(m);
+  let rejected=true;
+  for(let k=0;k<m;k++){
+    const threshold=alpha/(m-k);
+    if(rejected&&indexed[k].p<=threshold){
+      results[indexed[k].i]={significant:true,threshold,correctedP:indexed[k].p};
+    } else {
+      rejected=false;
+      results[indexed[k].i]={significant:false,threshold,correctedP:indexed[k].p};
+    }
+  }
+  return results;
+}
+
+function liveCalc(prefix){if(document.getElementById(prefix+'-results').classList.contains('visible')){prefix==='s'?calcSample():calcBackward();}}
+
+function calcSample(){
+  const baseline=parseFloat(document.getElementById('s-baseline').value)/100;
+  const relLift=parseFloat(document.getElementById('s-mde').value)/100;
+  const power=parseFloat(document.getElementById('s-power').value)/100;
+  const alpha=parseFloat(document.getElementById('s-alpha').value)/100;
+  const segment=parseFloat(document.getElementById('s-segment').value);
+  if([baseline,relLift,power,alpha].some(isNaN))return;
+  const p2=baseline*(1+relLift),n=calcN(baseline,p2,alpha,power),absMDE=((p2-baseline)*100).toFixed(2);
+  document.getElementById('s-n').textContent=n.toLocaleString();
+  document.getElementById('s-total').textContent=(n*2).toLocaleString();
+  document.getElementById('s-abs-mde').textContent=absMDE+'pp';
+  let feasText='—',interp='';
+  if(!isNaN(segment)){
+    const pv=Math.floor(segment/2),ok=pv>=n;
+    feasText=ok?'✓ Feasible':'✗ Too small';
+    interp=ok?`<strong>Your segment supports this test.</strong> You need ${n.toLocaleString()} per variant and have ${pv.toLocaleString()} available.`:`<strong>Segment too small.</strong> You need ${n.toLocaleString()} per variant but only have ${pv.toLocaleString()}. Switch to "Find realistic MDE" to see what your segment can actually detect.`;
+  } else {
+    interp=`You need <strong>${n.toLocaleString()} sends per variant</strong> (${(n*2).toLocaleString()} total) to detect a ${(relLift*100).toFixed(0)}% relative lift at ${(alpha*100).toFixed(0)}% significance and ${(power*100).toFixed(0)}% power.`;
+  }
+  document.getElementById('s-feasibility').textContent=feasText;
+  document.getElementById('s-interp').innerHTML=interp;
+  document.getElementById('s-results').classList.add('visible');
+}
+
+function calcBackward(){
+  const baseline=parseFloat(document.getElementById('b-baseline').value)/100;
+  const segment=parseFloat(document.getElementById('b-segment').value);
+  const power=parseFloat(document.getElementById('b-power').value)/100;
+  const alpha=parseFloat(document.getElementById('b-alpha').value)/100;
+  if([baseline,segment,power,alpha].some(isNaN))return;
+  const perVariant=Math.floor(segment/2);
+  let lo=0.001,hi=5.0,mid,n;
+  for(let i=0;i<60;i++){mid=(lo+hi)/2;const p2=baseline*(1+mid);if(p2>=1){lo=mid;continue;}n=calcN(baseline,p2,alpha,power);if(n<=perVariant)hi=mid;else lo=mid;}
+  const lift=hi,p2=baseline*(1+lift),absMDE=(p2-baseline)*100;
+  document.getElementById('b-n').textContent=perVariant.toLocaleString();
+  document.getElementById('b-mde-rel').textContent=(lift*100).toFixed(1)+'%';
+  document.getElementById('b-mde-abs').textContent=absMDE.toFixed(2)+'pp';
+  document.getElementById('b-rate2').textContent=(p2*100).toFixed(2)+'%';
+  document.getElementById('b-interp').innerHTML=`With ${perVariant.toLocaleString()} sends per variant, your test can detect a <strong>${(lift*100).toFixed(1)}% relative lift</strong> — from ${(baseline*100).toFixed(2)}% to ${(p2*100).toFixed(2)}%. Ask yourself: would that difference actually change your behavior? If not, this test isn't worth running with your current segment.`;
+  document.getElementById('b-results').classList.add('visible');
+}
+
+function calcAB(){
+  const aSends=parseFloat(document.getElementById('ab-a-sends').value);
+  const aClicks=parseFloat(document.getElementById('ab-a-clicks').value);
+  const bSends=parseFloat(document.getElementById('ab-b-sends').value);
+  const bClicks=parseFloat(document.getElementById('ab-b-clicks').value);
+  const alpha=parseFloat(document.getElementById('ab-alpha').value)/100;
+  const mde=parseFloat(document.getElementById('ab-mde').value)/100;
+  if([aSends,aClicks,bSends,bClicks].some(isNaN))return;
+
+  const cSends=parseFloat(document.getElementById('ab-c-sends').value);
+  const cClicks=parseFloat(document.getElementById('ab-c-clicks').value);
+  const dSends=parseFloat(document.getElementById('ab-d-sends').value);
+  const dClicks=parseFloat(document.getElementById('ab-d-clicks').value);
+  const hasC=!isNaN(cSends)&&!isNaN(cClicks);
+  const hasD=!isNaN(dSends)&&!isNaN(dClicks);
+
+  const rA=aClicks/aSends;
+  const variants=[{name:'B',sends:bSends,clicks:bClicks}];
+  if(hasC)variants.push({name:'C',sends:cSends,clicks:cClicks});
+  if(hasD)variants.push({name:'D',sends:dSends,clicks:dClicks});
+
+  const numComparisons=variants.length;
+  const useCorrection=numComparisons>1;
+
+  // Calculate raw p-values and CIs for each comparison
+  const comparisons=variants.map(v=>{
+    const r=v.clicks/v.sends;
+    const{p,z}=twoProportionZ(aSends,aClicks,v.sends,v.clicks);
+    const ci=confidenceInterval(aSends,aClicks,v.sends,v.clicks,alpha);
+    const lift=(r-rA)/rA;
+    return{name:v.name,rate:r,lift,p,ci,sends:v.sends,clicks:v.clicks};
+  });
+
+  // Apply Holm-Bonferroni if multiple comparisons
+  let corrResults=null;
+  if(useCorrection){
+    corrResults=holmBonferroni(comparisons.map(c=>c.p),alpha);
+  }
+
+  // Update badge
+  const badge=document.getElementById('ab-correction-badge');
+  badge.innerHTML=useCorrection?`<span class="correction-badge">Holm-Bonferroni applied</span>`:'';
+
+  // Build metrics grid
+  const grid=document.getElementById('ab-metrics-grid');
+  grid.innerHTML='';
+  const addMetric=(label,value,jade=false)=>{
+    const d=document.createElement('div');
+    d.className='result-metric';
+    d.innerHTML=`<div class="r-label">${label}</div><div class="r-value${jade?' jade':''} sm">${value}</div>`;
+    grid.appendChild(d);
+  };
+  addMetric('Control (A) rate',(rA*100).toFixed(2)+'%');
+  comparisons.forEach((c,i)=>{
+    addMetric(`Variant ${c.name} rate`,(c.rate*100).toFixed(2)+'%');
+    addMetric(`${c.name} vs A lift`,(c.lift>=0?'+':'')+(c.lift*100).toFixed(1)+'%',c.lift>0);
+    addMetric(`${c.name} p-value`,c.p.toFixed(4));
+    addMetric(`${c.name} 95% CI`,relativeCIString(rA,c.ci.lo,c.ci.hi));
+  });
+
+  // Build interpretation
+  let interp='';
+  comparisons.forEach((c,i)=>{
+    const sig=useCorrection?corrResults[i].significant:c.p<alpha;
+    const clearsLift=isNaN(mde)||Math.abs(c.lift)>=mde;
+    const threshold=useCorrection?(corrResults[i].threshold*100).toFixed(2):alpha*100;
+    let row='';
+    if(sig&&clearsLift){
+      row=`<strong>Variant ${c.name} beats control.</strong> Lift: ${(c.lift*100).toFixed(1)}% — clears your MDE. p=${c.p.toFixed(4)}${useCorrection?` (corrected threshold: ${threshold}%)`:''}. CI: ${relativeCIString(rA,c.ci.lo,c.ci.hi)}. You can act on this result.`;
+    } else if(sig&&!clearsLift){
+      row=`Variant ${c.name} is statistically significant (p=${c.p.toFixed(4)}) but lift (${(c.lift*100).toFixed(1)}%) doesn't clear your MDE. Real difference, too small to act on.`;
+    } else if(!sig&&clearsLift){
+      row=`Variant ${c.name} shows lift that clears MDE but isn't statistically significant (p=${c.p.toFixed(4)}${useCorrection?`, corrected threshold: ${threshold}%`:''} ). Cannot rule out random chance. Inconclusive.`;
+    } else {
+      row=`Variant ${c.name}: Inconclusive. No significant difference from control (p=${c.p.toFixed(4)}${useCorrection?`, corrected threshold: ${threshold}%`:''}).`;
+    }
+    interp+=`<div class="interp-row">${row}</div>`;
+  });
+
+  if(useCorrection){
+    interp+=`<div class="interp-row" style="opacity:.7;font-size:12px;">Holm-Bonferroni correction applied across ${numComparisons} comparisons to maintain ${(alpha*100).toFixed(0)}% family-wide false positive protection.</div>`;
+  }
+
+  document.getElementById('ab-interp').innerHTML=interp;
+  document.getElementById('ab-results').classList.add('visible');
+}
+
+function calcHoldout(){
+  const tSends=parseFloat(document.getElementById('h-t-sends').value);
+  const tConv=parseFloat(document.getElementById('h-t-conv').value);
+  const cSends=parseFloat(document.getElementById('h-c-sends').value);
+  const cConv=parseFloat(document.getElementById('h-c-conv').value);
+  const alpha=parseFloat(document.getElementById('h-alpha').value)/100;
+  const seg=parseFloat(document.getElementById('h-segment').value);
+  if([tSends,tConv,cSends,cConv].some(isNaN))return;
+
+  const rT=tConv/tSends,rC=cConv/cSends,lift=rT-rC;
+  const{p}=twoProportionZ(tSends,tConv,cSends,cConv);
+  const sig=p<alpha;
+  const ci=confidenceInterval(cSends,cConv,tSends,tConv,alpha);
+  const holdoutPct=!isNaN(seg)?((cSends/seg)*100).toFixed(1)+'%':'—';
+
+  document.getElementById('h-rate-t').textContent=(rT*100).toFixed(2)+'%';
+  document.getElementById('h-rate-c').textContent=(rC*100).toFixed(2)+'%';
+  document.getElementById('h-lift').textContent=(lift>=0?'+':'')+(lift*100).toFixed(2)+'pp';
+  document.getElementById('h-pval').textContent=p.toFixed(4);
+  document.getElementById('h-ci').textContent=`${(ci.lo*100).toFixed(2)}pp to ${(ci.hi*100).toFixed(2)}pp`;
+  document.getElementById('h-holdout-pct').textContent=holdoutPct;
+  document.getElementById('h-sig').textContent=sig?'✓ Yes':'✗ No';
+
+  let interp='';
+  if(sig&&lift>0)interp=`<strong>The message is causally driving conversions.</strong> Treatment: ${(rT*100).toFixed(2)}% vs control: ${(rC*100).toFixed(2)}%. Causal lift: +${(lift*100).toFixed(2)}pp (95% CI: ${(ci.lo*100).toFixed(2)}pp to ${(ci.hi*100).toFixed(2)}pp). Statistically significant (p=${p.toFixed(4)}).`;
+  else if(sig&&lift<=0)interp=`The message does not appear to be driving incremental conversions. Control performed as well as or better than treatment.`;
+  else interp=`Inconclusive. ${(lift*100).toFixed(2)}pp difference is not statistically significant (p=${p.toFixed(4)}). Cannot make a causal claim. 95% CI: ${(ci.lo*100).toFixed(2)}pp to ${(ci.hi*100).toFixed(2)}pp.`;
+
+  document.getElementById('h-interp').innerHTML=interp;
+  document.getElementById('h-results').classList.add('visible');
+}
+
+function calcDiD(){
+  const tPre=parseFloat(document.getElementById('d-t-pre').value)/100;
+  const tPost=parseFloat(document.getElementById('d-t-post').value)/100;
+  const cPre=parseFloat(document.getElementById('d-c-pre').value)/100;
+  const cPost=parseFloat(document.getElementById('d-c-post').value)/100;
+  if([tPre,tPost,cPre,cPost].some(isNaN))return;
+  const d1=tPost-tPre,d2=cPost-cPre,did=d1-d2;
+  document.getElementById('d-d1').textContent=(d1>=0?'+':'')+(d1*100).toFixed(2)+'pp';
+  document.getElementById('d-d2').textContent=(d2>=0?'+':'')+(d2*100).toFixed(2)+'pp';
+  document.getElementById('d-did').textContent=(did>=0?'+':'')+(did*100).toFixed(2)+'pp';
+  document.getElementById('d-season').textContent=(d2*100).toFixed(2)+'pp';
+  let interp='';
+  if(did>0)interp=`<strong>DiD estimate: +${(did*100).toFixed(2)}pp</strong> causal lift attributed to the message. The comparison group absorbed ${(d2*100).toFixed(2)}pp of external change — stripped out. For a p-value, run the regression in Excel on the interaction term (Treatment × Time).`;
+  else if(did<0)interp=`DiD estimate: ${(did*100).toFixed(2)}pp. Message group underperformed relative to comparison group after accounting for external trends. Run the regression for significance.`;
+  else interp='DiD estimate is zero — no differential effect detected.';
+  document.getElementById('d-interp').innerHTML=interp;
+  document.getElementById('d-results').classList.add('visible');
+}
+</script>
